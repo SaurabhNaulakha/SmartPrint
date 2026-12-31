@@ -12,7 +12,12 @@ export default function Admin() {
   const themeButton = <button className="theme-toggle" type="button" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}>{theme === 'light' ? '☾' : '☀'} <span>{theme === 'light' ? 'Dark' : 'Light'}</span></button>;
   const [tab, setTab] = useState('Orders'), [q, setQ] = useState(''), [status, setStatus] = useState('');
   const [error, setError] = useState(''), [rates, setRates] = useState();
-  const api = axios.create({ baseURL: '/api/admin', headers: { Authorization: 'Bearer ' + token } });
+  const api = axios.create({
+  baseURL: `${import.meta.env.VITE_API_URL}/api/admin`,
+  headers: {
+    Authorization: 'Bearer ' + token
+  }
+});
   const logout = () => { sessionStorage.removeItem('token'); setToken(); setData(); };
   const run = async fn => { try { setError(''); await fn(); } catch (e) { if (e.response?.status === 401) logout(); setError(msg(e)); } };
   const load = () => run(async () => { const r = (await api.get('/data', { params: { q, status } })).data; setData(r); setRates(v => v || r.rates); });
