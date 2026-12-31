@@ -75,6 +75,9 @@ cloud.config({
 
 const app = express();
 
+// Render proxy configuration
+app.set('trust proxy', 1);
+
 const paymentUnavailable = res =>
   res.status(503).json({
     error: 'Razorpay is not configured yet. Payment is unavailable.'
@@ -122,8 +125,16 @@ app.post(
   }
 );
 
-app.use(cors({ origin: env.PUBLIC_URL }), express.json({ limit: '20kb' }));
+// CORS and JSON middleware
+app.use(
+  cors({
+    origin: env.PUBLIC_URL
+  })
+);
 
+app.use(express.json({ limit: '20kb' }));
+
+// Rate limiter
 const limit = max =>
   rateLimit({
     windowMs: 15 * 60000,
@@ -133,6 +144,7 @@ const limit = max =>
 const fail = (res, msg, code = 400) =>
   res.status(code).json({ error: msg });
 
+// File upload configuration
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
